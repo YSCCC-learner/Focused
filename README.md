@@ -8,7 +8,10 @@
 [![SwiftUI](https://img.shields.io/badge/SwiftUI-Multiplatform-blue?logo=swift)](https://github.com/YSCCC-learner/Focused)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-> **Download**: Grab `Focused-macOS.dmg` from [GitHub Releases](https://github.com/YSCCC-learner/Focused/releases/latest), or open `Focused.xcodeproj` in Xcode to run on Mac, iPhone, and iPad.
+> **Download & Live Web App**:
+> - **macOS Native App**: Grab `Focused-macOS.dmg` from [GitHub Releases](https://github.com/YSCCC-learner/Focused/releases/latest)
+> - **iPhone / iPad / Windows / Android (Permanent, No Xcode / No 7-Day Resign)**: Open [**Focused Web (PWA)**](https://ysccc-learner.github.io/FocusedWeb/) and tap **Add to Home Screen / Install App** ([Source](https://github.com/YSCCC-learner/FocusedWeb))
+> - **Native iOS / iPadOS (with WidgetKit)**: Open `Focused.xcodeproj` in Xcode to run on Mac, iPhone, and iPad.
 
 ---
 
@@ -53,6 +56,7 @@
 - **提醒事项**：通过系统 `EventKit` 自动同步。
 - **待办 / 支出 / 周期倒计时**：在 Mac（⚙️ 设置）和 iPhone/iPad（左上角 ☁️ 图标）分别选定 **iCloud 云盘里的同一个文件夹**（例如 `iCloud 云盘 / Focused`）即可免费实现三端双向同步，所有页面均带一键刷新按钮。
 
-### 下载与编译
-- Mac 独立版可直接前往 [Releases 页面](https://github.com/YSCCC-learner/Focused/releases/latest) 下载 `Focused-macOS.dmg` 拖入应用程序使用。
-- iPhone / iPad 版请用 Xcode 打开 `Focused.xcodeproj`，在 `Signing & Capabilities` 选择你的免费 Apple ID 后按 `⌘ + R` 安装。
+### 下载与全平台使用
+- **Mac 原生悬浮球版**：直接前往 [Releases 页面](https://github.com/YSCCC-learner/Focused/releases/latest) 下载 `Focused-macOS.dmg` 拖入应用程序永久使用。
+- **iPhone / iPad / Windows / 安卓（永久免续签 PWA 版）**：直接打开 [**https://ysccc-learner.github.io/FocusedWeb/**](https://ysccc-learner.github.io/FocusedWeb/) → Safari 点「添加到主屏幕」或 Chrome/Edge 点「安装应用」，无需 Xcode、无需开发者模式，支持免费 Supabase 同步码跨端实时同步（源码：[FocusedWeb](https://github.com/YSCCC-learner/FocusedWeb)）。
+- **iOS / iPadOS 原生版（含桌面小组件）**：用 Xcode 打开 `Focused.xcodeproj`，在 `Signing & Capabilities` 选择你的免费 Apple ID 后按 `⌘ + R` 安装。
