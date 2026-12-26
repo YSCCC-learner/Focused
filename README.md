@@ -1,73 +1,55 @@
 # Focused
 
-一款极轻量的原生 **macOS / iOS / iPadOS** 个人效率工具，基于 SwiftUI Multiplatform 构建，集成了 **悬浮球待办清单、Apple 提醒事项双向同步、时段周期倒计时、支出统计与自动周期报告** 四大核心模块，并支持**免付费开发者账号的 iCloud 云盘共享文件夹三端同步**。
+**A Lightweight Native macOS / iOS / iPadOS Personal Productivity Suite** — combining a floating radial Todo orb, Apple Reminders (EventKit) two-way sync, active-hours routine countdowns, and an expense tracker with automatic daily/monthly/yearly reports.
+
+[English](#english) | [中文说明](#中文说明)
+
+[![Platforms](https://img.shields.io/badge/platforms-macOS%2014%2B%20%7C%20iOS%2017%2B%20%7C%20iPadOS%2017%2B-orange?logo=apple)](https://github.com/YSCCC-learner/Focused/releases)
+[![SwiftUI](https://img.shields.io/badge/SwiftUI-Multiplatform-blue?logo=swift)](https://github.com/YSCCC-learner/Focused)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+> **Download**: Grab `Focused-macOS.dmg` from [GitHub Releases](https://github.com/YSCCC-learner/Focused/releases/latest), or open `Focused.xcodeproj` in Xcode to run on Mac, iPhone, and iPad.
 
 ---
 
-## 核心功能
+## English
 
-### 1. 待办清单（Todo Lists）
-- 多清单管理、添加/行内编辑、去重防重复归档。
-- 完成即归档并记录完成时间，支持一键回档恢复与删除归档。
-- **macOS 悬浮球交互**：支持自定义悬停展开时间（0.1s – 3.0s），悬停即可半圆弹出待办气泡，直接点击完成或新建任务；支持无操作自动收起与「桌面层 / 在所有 App 之上」层级自选。
+### Features
+1. **Todo Lists + macOS Floating Radial Orb**
+   - Multi-list management, deduplication, inline editing, completion archive with timestamps, and one-click restore.
+   - macOS floating orb collapses automatically when idle, expands todos in a radial arc on hover (customizable `0.1s – 3.0s`), and supports switching between **Desktop Layer** and **Always Above Apps**.
+2. **Apple Reminders Style + EventKit Two-Way Sync**
+   - Clean native reminders UI with due dates, repeat rules (`Never / Daily / Weekly / Monthly`), inline editing, completion archive, and a **5-second undo toast**.
+   - Syncs two-way with Apple's built-in **Reminders** app via `EventKit` across Mac, iPhone, and iPad.
+3. **Active-Hours Routine Countdown**
+   - Recurring reminders (e.g., drink water every 45 min) active only during configured hours (`09:00 – 21:00`, supports overnight ranges), using native `UNUserNotificationCenter` with sleep-wake spam protection.
+4. **Expense Tracker & Auto Reports**
+   - Today & monthly summaries, category breakdown bars, inline editing (title, amount, category), **5-second delete undo toast**, table view, and CSV export (`NSSavePanel` on macOS / `ShareLink` on iOS).
+   - Automatic scheduled reports: Daily (22:00), Monthly (month-end), and Yearly (Jan 1).
+5. **Free Cross-Device Sync (No \$99 Developer Account Needed)**
+   - Uses a shared **iCloud Drive folder** via Security-Scoped Bookmarks (`ICloudJSONStore`) + `EventKit`, allowing free personal Apple IDs to sync Mac, iPhone, and iPad seamlessly.
 
-### 2. 提醒事项（Apple Reminders 风格）
-- 原生提醒事项视觉与交互，支持日期时间与重复规则（永不 / 每天 / 每周 / 每月）。
-- **EventKit 系统提醒事项双向同步**，Mac / iPhone / iPad 自动同步。
-- 完成即留档 + 底部 **5 秒撤销浮条** + 归档一键回档 + 行内编辑。
-
-### 3. 周期倒计时（Routine Countdown）
-- 支持设置执行时段（如 `09:00 – 21:00`，支持跨夜），仅在生效时段内自动循环提醒（如每 45 分钟喝水）。
-- 原生 `UNUserNotificationCenter` 通知并内置防睡眠唤醒连续补发冷却机制。
-
-### 4. 支出统计（Expense Tracking）
-- 今日/本月支出汇总、6 大分类占比条、明细行内修改（项目/金额/分类）、删除 **5 秒撤回浮条**。
-- 实时日反馈 / 月反馈，并自动定时归档 **日报（22:00）/ 月报（月末）/ 年报（1月1日）**。
-- 支持表格预览与一键导出 CSV（macOS 使用 `NSSavePanel`，iOS/iPadOS 使用 `ShareLink`）。
-
----
-
-## 免费三端同步方案（无需 \$99 开发者账号）
-
-- **提醒事项**：通过系统 `EventKit` 自动经由 Apple 提醒事项同步。
-- **待办 / 支出 / 周期倒计时 / 归档**：通过 `ICloudJSONStore`（Security-Scoped Bookmark + `NSFileCoordinator`），在 Mac、iPhone、iPad 上分别选择「iCloud 云盘」中的同一个文件夹（例如 `iCloud 云盘 / Focused`）即可免费实现三端双向同步，所有页面均内置一键刷新按钮。
+### Build & Run
+1. Open `Focused.xcodeproj` in **Xcode 15+**.
+2. Select your Apple ID Team in **Signing & Capabilities** (a free Personal Team works out of the box) and set a unique `Bundle Identifier`.
+3. Select `My Mac`, `iPhone`, or `iPad` and press `⌘ + R`.
 
 ---
 
-## 目录结构
+## 中文说明
 
-```text
-Focused/
-├── Focused.xcodeproj/
-├── Info.plist
-├── Focused.entitlements
-├── Shared/
-│   ├── FocusedApp.swift
-│   ├── Assets.xcassets/
-│   ├── Models/
-│   │   ├── TodoModels.swift
-│   │   ├── ReminderModels.swift
-│   │   ├── ExpenseModels.swift
-│   │   └── RoutineCountdownModels.swift
-│   ├── Services/
-│   │   ├── ICloudJSONStore.swift
-│   │   └── SystemRemindersSync.swift
-│   └── Views/
-│       ├── ContentView.swift
-│       ├── TodoListView.swift
-│       ├── AppleRemindersView.swift
-│       ├── RoutineCountdownView.swift
-│       └── ExpenseView.swift
-├── macOS/
-│   └── MacWindowHelper.swift
-└── iOS/
-    └── IOSRootView.swift
-```
+一款极轻量的原生 **macOS / iOS / iPadOS** 个人效率工具，基于 SwiftUI Multiplatform 构建，集成 **悬浮球待办清单、Apple 提醒事项双向同步、时段周期倒计时、支出统计与自动周期报告** 四大模块，并支持**免 688 元开发者账号的 iCloud 云盘共享文件夹三端同步**。
 
----
+### 四大核心模块
+- **待办清单**：多清单管理、去重防重、行内编辑、完成归档与一键回档；macOS 端支持悬浮球自定义悬停时间（`0.1s – 3.0s`）半圆展开待办、无操作自动收起与「桌面层 / 在所有 App 之上」层级自选。
+- **提醒事项**：Apple 提醒事项风格、日期与重复规则（永不/每天/每周/每月）、`EventKit` 系统提醒双向同步、完成即留档 + **5 秒撤销浮条** + 归档回档 + 行内编辑。
+- **周期倒计时**：支持自定义生效时段（如 `09:00 – 21:00`），仅在时段内循环提醒，内置防合盖唤醒重复通知机制。
+- **支出统计**：今日/本月汇总、分类占比条、项目/金额/分类行内修改、删除 **5 秒撤回浮条**、自动归档日报（22:00）/ 月报 / 年报、表格预览与 CSV 导出。
 
-## 编译与运行
+### 免费三端同步方法
+- **提醒事项**：通过系统 `EventKit` 自动同步。
+- **待办 / 支出 / 周期倒计时**：在 Mac（⚙️ 设置）和 iPhone/iPad（左上角 ☁️ 图标）分别选定 **iCloud 云盘里的同一个文件夹**（例如 `iCloud 云盘 / Focused`）即可免费实现三端双向同步，所有页面均带一键刷新按钮。
 
-1. 使用 **Xcode 15+** 打开 `Focused.xcodeproj`。
-2. 在 **Signing & Capabilities** 中选择你的 Apple ID（免费个人 Team 即可）并修改 `Bundle Identifier`。
-3. 选择目标设备（`My Mac` / `iPhone` / `iPad`）按 `⌘ + R` 运行。
+### 下载与编译
+- Mac 独立版可直接前往 [Releases 页面](https://github.com/YSCCC-learner/Focused/releases/latest) 下载 `Focused-macOS.dmg` 拖入应用程序使用。
+- iPhone / iPad 版请用 Xcode 打开 `Focused.xcodeproj`，在 `Signing & Capabilities` 选择你的免费 Apple ID 后按 `⌘ + R` 安装。
