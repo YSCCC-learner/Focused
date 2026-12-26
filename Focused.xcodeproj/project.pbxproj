@@ -1,0 +1,342 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		F00100010000000000000001 /* FocusedApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00200010000000000000001 /* FocusedApp.swift */; };
+		F00100020000000000000001 /* TodoModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00200020000000000000001 /* TodoModels.swift */; };
+		F00100030000000000000001 /* ReminderModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00200030000000000000001 /* ReminderModels.swift */; };
+		F00100040000000000000001 /* ExpenseModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00200040000000000000001 /* ExpenseModels.swift */; };
+		F00100050000000000000001 /* ICloudJSONStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00200050000000000000001 /* ICloudJSONStore.swift */; };
+		F00100060000000000000001 /* SystemRemindersSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00200060000000000000001 /* SystemRemindersSync.swift */; };
+		F00100070000000000000001 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00200070000000000000001 /* ContentView.swift */; };
+		F00100080000000000000001 /* TodoListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00200080000000000000001 /* TodoListView.swift */; };
+		F00100090000000000000001 /* AppleRemindersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00200090000000000000001 /* AppleRemindersView.swift */; };
+		F001000A0000000000000001 /* ExpenseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F002000A0000000000000001 /* ExpenseView.swift */; };
+		F001000B0000000000000001 /* MacWindowHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = F002000B0000000000000001 /* MacWindowHelper.swift */; };
+		F001000C0000000000000001 /* IOSRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F002000C0000000000000001 /* IOSRootView.swift */; };
+		F001000D0000000000000001 /* RoutineCountdownModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F002000F0000000000000001 /* RoutineCountdownModels.swift */; };
+		F001000E0000000000000001 /* RoutineCountdownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00200100000000000000001 /* RoutineCountdownView.swift */; };
+		F001000F0000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F00200110000000000000001 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		F00200000000000000000001 /* Focused.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Focused.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F00200010000000000000001 /* FocusedApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusedApp.swift; sourceTree = "<group>"; };
+		F00200020000000000000001 /* TodoModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoModels.swift; sourceTree = "<group>"; };
+		F00200030000000000000001 /* ReminderModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderModels.swift; sourceTree = "<group>"; };
+		F00200040000000000000001 /* ExpenseModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpenseModels.swift; sourceTree = "<group>"; };
+		F00200050000000000000001 /* ICloudJSONStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ICloudJSONStore.swift; sourceTree = "<group>"; };
+		F00200060000000000000001 /* SystemRemindersSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemRemindersSync.swift; sourceTree = "<group>"; };
+		F00200070000000000000001 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		F00200080000000000000001 /* TodoListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoListView.swift; sourceTree = "<group>"; };
+		F00200090000000000000001 /* AppleRemindersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleRemindersView.swift; sourceTree = "<group>"; };
+		F002000A0000000000000001 /* ExpenseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpenseView.swift; sourceTree = "<group>"; };
+		F002000B0000000000000001 /* MacWindowHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacWindowHelper.swift; sourceTree = "<group>"; };
+		F002000C0000000000000001 /* IOSRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOSRootView.swift; sourceTree = "<group>"; };
+		F002000D0000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F002000E0000000000000001 /* Focused.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Focused.entitlements; sourceTree = "<group>"; };
+		F002000F0000000000000001 /* RoutineCountdownModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineCountdownModels.swift; sourceTree = "<group>"; };
+		F00200100000000000000001 /* RoutineCountdownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineCountdownView.swift; sourceTree = "<group>"; };
+		F00200110000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F00300010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		F00400000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				F00400010000000000000001 /* Shared */,
+				F00400050000000000000001 /* macOS */,
+				F00400060000000000000001 /* iOS */,
+				F002000D0000000000000001 /* Info.plist */,
+				F002000E0000000000000001 /* Focused.entitlements */,
+				F00400070000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F00400010000000000000001 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				F00200010000000000000001 /* FocusedApp.swift */,
+				F00200110000000000000001 /* Assets.xcassets */,
+				F00400020000000000000001 /* Models */,
+				F00400030000000000000001 /* Services */,
+				F00400040000000000000001 /* Views */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		F00400020000000000000001 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				F00200020000000000000001 /* TodoModels.swift */,
+				F00200030000000000000001 /* ReminderModels.swift */,
+				F00200040000000000000001 /* ExpenseModels.swift */,
+				F002000F0000000000000001 /* RoutineCountdownModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		F00400030000000000000001 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				F00200050000000000000001 /* ICloudJSONStore.swift */,
+				F00200060000000000000001 /* SystemRemindersSync.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		F00400040000000000000001 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				F00200070000000000000001 /* ContentView.swift */,
+				F00200080000000000000001 /* TodoListView.swift */,
+				F00200090000000000000001 /* AppleRemindersView.swift */,
+				F002000A0000000000000001 /* ExpenseView.swift */,
+				F00200100000000000000001 /* RoutineCountdownView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		F00400050000000000000001 /* macOS */ = {
+			isa = PBXGroup;
+			children = (
+				F002000B0000000000000001 /* MacWindowHelper.swift */,
+			);
+			path = macOS;
+			sourceTree = "<group>";
+		};
+		F00400060000000000000001 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				F002000C0000000000000001 /* IOSRootView.swift */,
+			);
+			path = iOS;
+			sourceTree = "<group>";
+		};
+		F00400070000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F00200000000000000000001 /* Focused.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		F00500010000000000000001 /* Focused */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F00800020000000000000001 /* Build configuration list for PBXNativeTarget "Focused" */;
+			buildPhases = (
+				F00600010000000000000001 /* Sources */,
+				F00300010000000000000001 /* Frameworks */,
+				F00600020000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Focused;
+			productName = Focused;
+			productReference = F00200000000000000000001 /* Focused.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F00700010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1540;
+				LastUpgradeCheck = 1540;
+				TargetAttributes = {
+					F00500010000000000000001 = {
+						CreatedOnToolsVersion = 15.4;
+					};
+				};
+			};
+			buildConfigurationList = F00800010000000000000001 /* Build configuration list for PBXProject "Focused" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = F00400000000000000000001;
+			productRefGroup = F00400070000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F00500010000000000000001 /* Focused */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F00600020000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F001000F0000000000000001 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F00600010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F00100010000000000000001 /* FocusedApp.swift in Sources */,
+				F00100020000000000000001 /* TodoModels.swift in Sources */,
+				F00100030000000000000001 /* ReminderModels.swift in Sources */,
+				F00100040000000000000001 /* ExpenseModels.swift in Sources */,
+				F00100050000000000000001 /* ICloudJSONStore.swift in Sources */,
+				F00100060000000000000001 /* SystemRemindersSync.swift in Sources */,
+				F00100070000000000000001 /* ContentView.swift in Sources */,
+				F00100080000000000000001 /* TodoListView.swift in Sources */,
+				F00100090000000000000001 /* AppleRemindersView.swift in Sources */,
+				F001000A0000000000000001 /* ExpenseView.swift in Sources */,
+				F001000B0000000000000001 /* MacWindowHelper.swift in Sources */,
+				F001000C0000000000000001 /* IOSRootView.swift in Sources */,
+				F001000D0000000000000001 /* RoutineCountdownModels.swift in Sources */,
+				F001000E0000000000000001 /* RoutineCountdownView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		F00900010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = auto;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		F00900020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = auto;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		F00900030000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Focused.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = YMNZZC97DQ;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ysccccc.FocusedApp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F00900040000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Focused.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = YMNZZC97DQ;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ysccccc.FocusedApp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		F00800010000000000000001 /* Build configuration list for PBXProject "Focused" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F00900010000000000000001 /* Debug */,
+				F00900020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F00800020000000000000001 /* Build configuration list for PBXNativeTarget "Focused" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F00900030000000000000001 /* Debug */,
+				F00900040000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F00700010000000000000001 /* Project object */;
+}
