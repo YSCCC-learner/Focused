@@ -171,6 +171,21 @@ struct IOSRootView: View {
                 AppleRemindersStore.shared.pullFromSystemReminders()
             }
         }
+        .onOpenURL { url in
+            guard url.scheme?.lowercased() == "focused" else { return }
+            switch url.host?.lowercased() {
+            case "todo":
+                viewModel.selectedTab = 0
+            case "reminders":
+                viewModel.selectedTab = 1
+            case "countdown":
+                viewModel.selectedTab = 2
+            case "expense":
+                viewModel.selectedTab = 3
+            default:
+                break
+            }
+        }
         .overlay(alignment: .top) {
             if !cloudStore.syncStatusMessage.isEmpty {
                 Text(cloudStore.syncStatusMessage)

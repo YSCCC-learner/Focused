@@ -17,8 +17,10 @@
 ### Features
 1. **Todo Lists + macOS Floating Radial Orb**
    - Multi-list management, deduplication, inline editing, completion archive with timestamps, and one-click restore.
-   - macOS floating orb collapses automatically when idle, expands todos in a radial arc on hover (customizable `0.1s – 3.0s`), and supports switching between **Desktop Layer** and **Always Above Apps**.
-2. **Apple Reminders Style + EventKit Two-Way Sync**
+   - macOS floating orb collapses automatically when idle, expands todos in a radial arc on hover (customizable `0.1s – 3.0s`) with per-item hover magnification, and supports switching between **Desktop Layer** and **Always Above Apps**.
+2. **iOS / iPadOS Home Screen Widget (`WidgetKit`)**
+   - Supports **Small** and **Medium** widgets displaying live EventKit reminders + 4 quick-launch deep links (`focused://todo`, `focused://reminders`, `focused://countdown`, `focused://expense`) — works with a free Personal Team!
+3. **Apple Reminders Style + EventKit Two-Way Sync**
    - Clean native reminders UI with due dates, repeat rules (`Never / Daily / Weekly / Monthly`), inline editing, completion archive, and a **5-second undo toast**.
    - Syncs two-way with Apple's built-in **Reminders** app via `EventKit` across Mac, iPhone, and iPad.
 3. **Active-Hours Routine Countdown**
@@ -41,7 +43,8 @@
 一款极轻量的原生 **macOS / iOS / iPadOS** 个人效率工具，基于 SwiftUI Multiplatform 构建，集成 **悬浮球待办清单、Apple 提醒事项双向同步、时段周期倒计时、支出统计与自动周期报告** 四大模块，并支持**免 688 元开发者账号的 iCloud 云盘共享文件夹三端同步**。
 
 ### 四大核心模块
-- **待办清单**：多清单管理、去重防重、行内编辑、完成归档与一键回档；macOS 端支持悬浮球自定义悬停时间（`0.1s – 3.0s`）半圆展开待办、无操作自动收起与「桌面层 / 在所有 App 之上」层级自选。
+- **待办清单**：多清单管理、去重防重、行内编辑、完成归档与一键回档；macOS 端支持悬浮球自定义悬停时间（`0.1s – 3.0s`）半圆展开待办、逐项悬停放大、无操作自动收起与「桌面层 / 在所有 App 之上」层级自选。
+- **iOS / iPadOS 桌面小组件（WidgetKit）**：支持小号/中号桌面小组件，实时展示待办提醒并提供「待办 / 记账 / 提醒 / 倒计时」4 宫格一键直达（免费 Apple ID 可直接安装使用）。
 - **提醒事项**：Apple 提醒事项风格、日期与重复规则（永不/每天/每周/每月）、`EventKit` 系统提醒双向同步、完成即留档 + **5 秒撤销浮条** + 归档回档 + 行内编辑。
 - **周期倒计时**：支持自定义生效时段（如 `09:00 – 21:00`），仅在时段内循环提醒，内置防合盖唤醒重复通知机制。
 - **支出统计**：今日/本月汇总、分类占比条、项目/金额/分类行内修改、删除 **5 秒撤回浮条**、自动归档日报（22:00）/ 月报 / 年报、表格预览与 CSV 导出。

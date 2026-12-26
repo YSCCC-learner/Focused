@@ -644,10 +644,42 @@ final class FocusedViewModel: ObservableObject {
     }
 }
 
+final class RadialPillHoverState: ObservableObject {
+    @Published var isHovered: Bool = false
+}
+
+struct RadialHoverScaleModifier: ViewModifier {
+    @StateObject private var hoverState = RadialPillHoverState()
+    let scale: CGFloat
+    let onHoverChange: ((Bool) -> Void)?
+
+    init(scale: CGFloat = 1.12, onHoverChange: ((Bool) -> Void)? = nil) {
+        self.scale = scale
+        self.onHoverChange = onHoverChange
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(hoverState.isHovered ? scale : 1.0)
+            .shadow(
+                color: Color.black.opacity(hoverState.isHovered ? 0.26 : 0.16),
+                radius: hoverState.isHovered ? 8 : 5,
+                x: 0,
+                y: hoverState.isHovered ? 3 : 2
+            )
+            .animation(.spring(response: 0.20, dampingFraction: 0.60), value: hoverState.isHovered)
+            .onHover { hovering in
+                hoverState.isHovered = hovering
+                onHoverChange?(hovering)
+            }
+    }
+}
+
 struct RadialBubbleModifier: ViewModifier {
     let isExpanded: Bool
     let anchor: CGPoint
     let target: CGPoint
+    let canvasSize: CGSize
     let delay: Double
 
     func body(content: Content) -> some View {
@@ -655,7 +687,10 @@ struct RadialBubbleModifier: ViewModifier {
         content
             .scaleEffect(isExpanded ? 1.0 : 0.15)
             .opacity(isExpanded ? 1.0 : 0.0)
-            .position(currentPos)
+            .offset(
+                x: currentPos.x - canvasSize.width / 2,
+                y: currentPos.y - canvasSize.height / 2
+            )
             .animation(
                 isExpanded
                 ? .spring(response: 0.42, dampingFraction: 0.66).delay(delay)
@@ -1186,6 +1221,7 @@ struct ContentView: View {
 
         let canvasW: CGFloat = 340
         let canvasH: CGFloat = 310
+        let canvasSize = CGSize(width: canvasW, height: canvasH)
         let anchorX: CGFloat = vm.radialIsNearLeft ? 54 : (canvasW - 54)
         let anchorY: CGFloat = canvasH / 2
 
@@ -1225,14 +1261,16 @@ struct ContentView: View {
                         .padding(.vertical, 6)
                         .background(Color.white.opacity(0.95))
                         .cornerRadius(14)
-                        .shadow(color: Color.black.opacity(0.16), radius: 5, x: 0, y: 2)
+                        .modifier(RadialHoverScaleModifier(scale: 1.08) { h in
+                            h ? vm.cancelRadialCollapse() : vm.scheduleRadialCollapse()
+                        })
                         .modifier(RadialBubbleModifier(
                             isExpanded: vm.isRadialExpanded,
                             anchor: CGPoint(x: anchorX, y: anchorY),
                             target: CGPoint(x: anchorX + (vm.radialIsNearLeft ? 82 : -82), y: anchorY - 26),
+                            canvasSize: canvasSize,
                             delay: 0.02
                         ))
-                        .onHover { h in h ? vm.cancelRadialCollapse() : vm.scheduleRadialCollapse() }
                 }
 
                 ForEach(Array(displayItems.enumerated()), id: \.offset) { idx, entry in
@@ -1279,11 +1317,12 @@ struct ContentView: View {
                             Capsule().stroke(isChecking ? Color.green.opacity(0.45) : Color.black.opacity(0.10), lineWidth: 1)
                         )
                         .clipShape(Capsule())
-                        .shadow(color: Color.black.opacity(0.18), radius: 5, x: 0, y: 2)
                         .scaleEffect(isChecking ? 0.94 : 1.0)
                         .opacity(isChecking ? 0.68 : 1.0)
                         .animation(.spring(response: 0.25, dampingFraction: 0.6), value: isChecking)
-                        .onHover { h in h ? vm.cancelRadialCollapse() : vm.scheduleRadialCollapse() }
+                        .modifier(RadialHoverScaleModifier(scale: 1.12) { h in
+                            h ? vm.cancelRadialCollapse() : vm.scheduleRadialCollapse()
+                        })
                         .onTapGesture {
                             vm.completeRadialItem(listTitle: entry.listTitle, item: entry.text)
                         }
@@ -1294,6 +1333,7 @@ struct ContentView: View {
                         isExpanded: vm.isRadialExpanded && !vm.radialSplitResetting,
                         anchor: CGPoint(x: anchorX, y: anchorY),
                         target: centerPos,
+                        canvasSize: canvasSize,
                         delay: vm.radialSplitResetting ? 0 : Double(idx) * 0.04
                     ))
                 }
@@ -1311,9 +1351,10 @@ struct ContentView: View {
                     .padding(.vertical, 6)
                     .background(Color.blue)
                     .clipShape(Capsule())
-                    .shadow(color: Color.black.opacity(0.18), radius: 5, x: 0, y: 2)
-                    .position(pos)
-                    .onHover { h in h ? vm.cancelRadialCollapse() : vm.scheduleRadialCollapse() }
+                    .modifier(RadialHoverScaleModifier(scale: 1.16) { h in
+                        h ? vm.cancelRadialCollapse() : vm.scheduleRadialCollapse()
+                    })
+                    .offset(x: pos.x - canvasW / 2, y: pos.y - canvasH / 2)
                     .onTapGesture { vm.toggleFloatingBall() }
                 }
 
@@ -1341,13 +1382,14 @@ struct ContentView: View {
                     .overlay(Capsule().stroke(Color.blue.opacity(0.45), lineWidth: 1))
                     .clipShape(Capsule())
                     .shadow(color: Color.black.opacity(0.18), radius: 5, x: 0, y: 2)
+                    .onHover { h in h ? vm.cancelRadialCollapse() : nil }
                     .modifier(RadialBubbleModifier(
                         isExpanded: vm.isRadialExpanded,
                         anchor: CGPoint(x: anchorX, y: anchorY),
                         target: addPos,
+                        canvasSize: canvasSize,
                         delay: 0
                     ))
-                    .onHover { h in h ? vm.cancelRadialCollapse() : nil }
                 } else {
                     HStack(spacing: 4) {
                         Image(systemName: "plus")
@@ -1361,14 +1403,9 @@ struct ContentView: View {
                     .background(Color.white.opacity(0.96))
                     .overlay(Capsule().stroke(Color.blue.opacity(0.35), lineWidth: 1))
                     .clipShape(Capsule())
-                    .shadow(color: Color.black.opacity(0.16), radius: 5, x: 0, y: 2)
-                    .modifier(RadialBubbleModifier(
-                        isExpanded: vm.isRadialExpanded && !vm.radialSplitResetting,
-                        anchor: CGPoint(x: anchorX, y: anchorY),
-                        target: addPos,
-                        delay: vm.radialSplitResetting ? 0 : Double(addIndex) * 0.04
-                    ))
-                    .onHover { h in h ? vm.cancelRadialCollapse() : vm.scheduleRadialCollapse() }
+                    .modifier(RadialHoverScaleModifier(scale: 1.16) { h in
+                        h ? vm.cancelRadialCollapse() : vm.scheduleRadialCollapse()
+                    })
                     .onTapGesture {
                         vm.cancelRadialCollapse()
                         withAnimation(.easeInOut(duration: 0.15)) {
@@ -1379,6 +1416,13 @@ struct ContentView: View {
                             win.makeKey()
                         }
                     }
+                    .modifier(RadialBubbleModifier(
+                        isExpanded: vm.isRadialExpanded && !vm.radialSplitResetting,
+                        anchor: CGPoint(x: anchorX, y: anchorY),
+                        target: addPos,
+                        canvasSize: canvasSize,
+                        delay: vm.radialSplitResetting ? 0 : Double(addIndex) * 0.04
+                    ))
                 }
 
                 if let absorbing = vm.radialAbsorbingText {
@@ -1396,19 +1440,16 @@ struct ContentView: View {
                         .shadow(color: Color.blue.opacity(0.28), radius: 4, x: 0, y: 1)
                         .scaleEffect(1.0 - 0.65 * t)
                         .opacity(Double(1.0 - 0.35 * t))
-                        .position(x: fx, y: fy)
+                        .offset(x: fx - canvasW / 2, y: fy - canvasH / 2)
                         .allowsHitTesting(false)
                 }
 
                 ballCore
                     .scaleEffect(vm.radialBallPulse)
-                    .position(x: anchorX, y: anchorY)
-                    .animation(nil, value: vm.isRadialCanvasActive)
-                    .animation(nil, value: vm.isRadialExpanded)
+                    .offset(x: anchorX - canvasW / 2, y: anchorY - canvasH / 2)
+                    .transaction { $0.animation = nil }
             }
             .frame(width: canvasW, height: canvasH)
-            .animation(nil, value: vm.isRadialCanvasActive)
-            .animation(nil, value: vm.isRadialExpanded)
             .contentShape(Rectangle())
             .onHover { hovering in
                 if hovering {

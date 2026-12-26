@@ -119,6 +119,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         win.isOpaque = false
         win.backgroundColor = .clear
         win.hasShadow = false
+        win.acceptsMouseMovedEvents = true
         win.standardWindowButton(.closeButton)?.isHidden = true
         win.standardWindowButton(.miniaturizeButton)?.isHidden = true
         win.standardWindowButton(.zoomButton)?.isHidden = true

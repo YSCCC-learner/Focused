@@ -4,6 +4,8 @@ import EventKit
 import UserNotifications
 #if os(macOS)
 import AppKit
+#else
+import WidgetKit
 #endif
 
 final class AppleRemindersStore: ObservableObject {
@@ -336,6 +338,9 @@ final class AppleRemindersStore: ObservableObject {
         if let data = try? JSONEncoder().encode(items) {
             UserDefaults.standard.set(data, forKey: storageKey)
         }
+        #if os(iOS)
+        WidgetCenter.shared.reloadAllTimelines()
+        #endif
     }
 
     private func load() {

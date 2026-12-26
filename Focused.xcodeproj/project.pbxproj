@@ -22,7 +22,33 @@
 		F001000D0000000000000001 /* RoutineCountdownModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F002000F0000000000000001 /* RoutineCountdownModels.swift */; };
 		F001000E0000000000000001 /* RoutineCountdownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00200100000000000000001 /* RoutineCountdownView.swift */; };
 		F001000F0000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F00200110000000000000001 /* Assets.xcassets */; };
+		F00100100000000000000001 /* FocusedWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00200130000000000000001 /* FocusedWidget.swift */; };
+		F00100110000000000000001 /* FocusedWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F00200120000000000000001 /* FocusedWidgetExtension.appex */; platformFilters = (ios, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		F00A00010000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F00700010000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F00500020000000000000001;
+			remoteInfo = FocusedWidgetExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		F00600030000000000000001 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				F00100110000000000000001 /* FocusedWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		F00200000000000000000001 /* Focused.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Focused.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -43,10 +69,20 @@
 		F002000F0000000000000001 /* RoutineCountdownModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineCountdownModels.swift; sourceTree = "<group>"; };
 		F00200100000000000000001 /* RoutineCountdownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineCountdownView.swift; sourceTree = "<group>"; };
 		F00200110000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F00200120000000000000001 /* FocusedWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FocusedWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F00200130000000000000001 /* FocusedWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusedWidget.swift; sourceTree = "<group>"; };
+		F00200140000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		F00300010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F00300020000000000000001 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -62,6 +98,7 @@
 				F00400010000000000000001 /* Shared */,
 				F00400050000000000000001 /* macOS */,
 				F00400060000000000000001 /* iOS */,
+				F00400080000000000000001 /* FocusedWidget */,
 				F002000D0000000000000001 /* Info.plist */,
 				F002000E0000000000000001 /* Focused.entitlements */,
 				F00400070000000000000001 /* Products */,
@@ -132,8 +169,18 @@
 			isa = PBXGroup;
 			children = (
 				F00200000000000000000001 /* Focused.app */,
+				F00200120000000000000001 /* FocusedWidgetExtension.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		F00400080000000000000001 /* FocusedWidget */ = {
+			isa = PBXGroup;
+			children = (
+				F00200130000000000000001 /* FocusedWidget.swift */,
+				F00200140000000000000001 /* Info.plist */,
+			);
+			path = FocusedWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -146,15 +193,34 @@
 				F00600010000000000000001 /* Sources */,
 				F00300010000000000000001 /* Frameworks */,
 				F00600020000000000000001 /* Resources */,
+				F00600030000000000000001 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				F00B00010000000000000001 /* PBXTargetDependency */,
 			);
 			name = Focused;
 			productName = Focused;
 			productReference = F00200000000000000000001 /* Focused.app */;
 			productType = "com.apple.product-type.application";
+		};
+		F00500020000000000000001 /* FocusedWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F00800030000000000000001 /* Build configuration list for PBXNativeTarget "FocusedWidgetExtension" */;
+			buildPhases = (
+				F00600040000000000000001 /* Sources */,
+				F00300020000000000000001 /* Frameworks */,
+				F00600050000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FocusedWidgetExtension;
+			productName = FocusedWidgetExtension;
+			productReference = F00200120000000000000001 /* FocusedWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -167,6 +233,9 @@
 				LastUpgradeCheck = 1540;
 				TargetAttributes = {
 					F00500010000000000000001 = {
+						CreatedOnToolsVersion = 15.4;
+					};
+					F00500020000000000000001 = {
 						CreatedOnToolsVersion = 15.4;
 					};
 				};
@@ -186,6 +255,7 @@
 			projectRoot = "";
 			targets = (
 				F00500010000000000000001 /* Focused */,
+				F00500020000000000000001 /* FocusedWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -196,6 +266,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				F001000F0000000000000001 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F00600050000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -223,7 +300,26 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F00600040000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F00100100000000000000001 /* FocusedWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		F00B00010000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilters = (
+				ios,
+			);
+			target = F00500020000000000000001 /* FocusedWidgetExtension */;
+			targetProxy = F00A00010000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		F00900010000000000000001 /* Debug */ = {
@@ -315,6 +411,56 @@
 			};
 			name = Release;
 		};
+		F00900050000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = YMNZZC97DQ;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FocusedWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ysccccc.FocusedApp.FocusedWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F00900060000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = YMNZZC97DQ;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FocusedWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ysccccc.FocusedApp.FocusedWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -332,6 +478,15 @@
 			buildConfigurations = (
 				F00900030000000000000001 /* Debug */,
 				F00900040000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F00800030000000000000001 /* Build configuration list for PBXNativeTarget "FocusedWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F00900050000000000000001 /* Debug */,
+				F00900060000000000000001 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
