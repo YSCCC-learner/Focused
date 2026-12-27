@@ -1,31 +1,29 @@
 import WidgetKit
 import SwiftUI
-import EventKit
 
-struct FocusedWidgetReminder: Identifiable {
+struct FocusedWidgetItem: Identifiable {
     let id: String
     let title: String
-    let dueText: String
-    let isOverdue: Bool
 }
 
 struct FocusedWidgetEntry: TimelineEntry {
     let date: Date
-    let reminders: [FocusedWidgetReminder]
+    let items: [FocusedWidgetItem]
     let totalCount: Int
-    let isAuthorized: Bool
 }
 
 struct FocusedWidgetProvider: TimelineProvider {
+    private let appGroupSuite = "group.com.ysccccc.FocusedApp"
+    private let todoTitlesKey = "FocusedWidgetTodoTitles"
+
     func placeholder(in context: Context) -> FocusedWidgetEntry {
         FocusedWidgetEntry(
             date: Date(),
-            reminders: [
-                FocusedWidgetReminder(id: "1", title: "完成今日核心任务", dueText: "今天 15:00", isOverdue: false),
-                FocusedWidgetReminder(id: "2", title: "记得喝水休息", dueText: "今天 16:30", isOverdue: false)
+            items: [
+                FocusedWidgetItem(id: "1", title: "完成今日核心任务"),
+                FocusedWidgetItem(id: "2", title: "整理待办与支出")
             ],
-            totalCount: 2,
-            isAuthorized: true
+            totalCount: 2
         )
     }
 
@@ -34,91 +32,48 @@ struct FocusedWidgetProvider: TimelineProvider {
             completion(placeholder(in: context))
             return
         }
-        fetchEntry { entry in
-            completion(entry)
-        }
+        completion(loadEntry())
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<FocusedWidgetEntry>) -> Void) {
-        fetchEntry { entry in
-            let nextUpdate = Calendar.current.date(byAdding: .minute, value: 15, to: Date()) ?? Date().addingTimeInterval(900)
-            completion(Timeline(entries: [entry], policy: .after(nextUpdate)))
-        }
+        let entry = loadEntry()
+        let nextUpdate = Calendar.current.date(byAdding: .minute, value: 30, to: Date()) ?? Date().addingTimeInterval(1800)
+        completion(Timeline(entries: [entry], policy: .after(nextUpdate)))
     }
 
-    private func fetchEntry(completion: @escaping (FocusedWidgetEntry) -> Void) {
-        let store = EKEventStore()
-        let status = EKEventStore.authorizationStatus(for: .reminder)
-        let authorized: Bool
-        if #available(iOS 17.0, *) {
-            authorized = (status == .fullAccess || status == .authorized)
-        } else {
-            authorized = (status == .authorized)
-        }
-
-        guard authorized else {
-            completion(FocusedWidgetEntry(date: Date(), reminders: [], totalCount: 0, isAuthorized: false))
-            return
-        }
-
-        let calendars = store.calendars(for: .reminder)
-        let targetCalendars: [EKCalendar]
-        if let focusedCal = calendars.first(where: { $0.title == "Focused" }) {
-            targetCalendars = [focusedCal]
-        } else if let defCal = store.defaultCalendarForNewReminders() {
-            targetCalendars = [defCal]
-        } else {
-            targetCalendars = calendars
-        }
-
-        let predicate = store.predicateForIncompleteReminders(withDueDateStarting: nil, ending: nil, calendars: targetCalendars)
-        store.fetchReminders(matching: predicate) { rems in
-            let now = Date()
-            let cal = Calendar.current
-            let items = (rems ?? []).compactMap { rem -> (date: Date, model: FocusedWidgetReminder)? in
-                let title = (rem.title ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-                guard !title.isEmpty else { return nil }
-                let due = rem.dueDateComponents.flatMap { cal.date(from: $0) }
-                let dueText: String
-                let isOverdue: Bool
-                if let d = due {
-                    let f = DateFormatter()
-                    if cal.isDateInToday(d) {
-                        f.dateFormat = "今天 HH:mm"
-                    } else if cal.isDateInTomorrow(d) {
-                        f.dateFormat = "明天 HH:mm"
-                    } else {
-                        f.dateFormat = "M/d HH:mm"
-                    }
-                    dueText = f.string(from: d)
-                    isOverdue = d < now
-                } else {
-                    dueText = "随时"
-                    isOverdue = false
-                }
-                return (
-                    due ?? Date.distantFuture,
-                    FocusedWidgetReminder(id: rem.calendarItemIdentifier, title: title, dueText: dueText, isOverdue: isOverdue)
-                )
+    private func loadEntry() -> FocusedWidgetEntry {
+        if let sharedDefaults = UserDefaults(suiteName: appGroupSuite),
+           let titles = sharedDefaults.stringArray(forKey: todoTitlesKey),
+           !titles.isEmpty {
+            let cleaned = titles
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+            let items = cleaned.prefix(4).enumerated().map { idx, title in
+                FocusedWidgetItem(id: "\(idx)_\(title)", title: title)
             }
-            .sorted { $0.date < $1.date }
-            .map { $0.model }
-
-            completion(
-                FocusedWidgetEntry(
-                    date: now,
-                    reminders: Array(items.prefix(4)),
-                    totalCount: items.count,
-                    isAuthorized: true
-                )
-            )
+            return FocusedWidgetEntry(date: Date(), items: items, totalCount: cleaned.count)
         }
+        return FocusedWidgetEntry(date: Date(), items: [], totalCount: 0)
     }
 }
 
 struct FocusedWidgetEntryView: View {
     @Environment(\.widgetFamily) var family
     var entry: FocusedWidgetEntry
+
+    private var dateTitle: String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "zh_CN")
+        f.dateFormat = "M月d日"
+        return f.string(from: entry.date)
+    }
+
+    private var weekdayTitle: String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "zh_CN")
+        f.dateFormat = "EEEE"
+        return f.string(from: entry.date)
+    }
 
     var body: some View {
         switch family {
@@ -140,41 +95,41 @@ struct FocusedWidgetEntryView: View {
                         .font(.system(size: 13, weight: .bold, design: .rounded))
                 }
                 Spacer()
-                Text("\(entry.totalCount)")
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundColor(Color(red: 0.90, green: 0.56, blue: 0.04))
+                if entry.totalCount > 0 {
+                    Text("\(entry.totalCount)")
+                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .foregroundColor(Color(red: 0.90, green: 0.56, blue: 0.04))
+                }
             }
 
-            if !entry.isAuthorized {
+            if entry.items.isEmpty {
                 Spacer()
-                Text("打开 Focused 授权提醒事项即可实时同步")
-                    .font(.system(size: 11))
-                    .foregroundColor(.secondary)
-                Spacer()
-            } else if entry.reminders.isEmpty {
-                Spacer()
-                HStack {
-                    Spacer()
-                    VStack(spacing: 4) {
-                        Image(systemName: "sun.max.fill")
-                            .foregroundColor(.orange)
-                        Text("全部已完成")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundColor(.secondary)
-                    }
-                    Spacer()
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(dateTitle)
+                        .font(.system(size: 18, weight: .bold, design: .rounded))
+                        .foregroundColor(.primary)
+                    Text(weekdayTitle)
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundColor(.secondary)
                 }
                 Spacer()
+                HStack(spacing: 4) {
+                    Image(systemName: "arrow.up.right.circle.fill")
+                        .font(.system(size: 11))
+                    Text("打开待办清单")
+                        .font(.system(size: 11, weight: .semibold))
+                }
+                .foregroundColor(Color(red: 0.85, green: 0.50, blue: 0.02))
             } else {
                 VStack(alignment: .leading, spacing: 5) {
-                    ForEach(entry.reminders.prefix(2)) { item in
-                        VStack(alignment: .leading, spacing: 1) {
+                    ForEach(entry.items.prefix(3)) { item in
+                        HStack(spacing: 5) {
+                            Circle()
+                                .stroke(Color.orange, lineWidth: 1.4)
+                                .frame(width: 7, height: 7)
                             Text(item.title)
                                 .font(.system(size: 11.5, weight: .semibold))
                                 .lineLimit(1)
-                            Text(item.dueText)
-                                .font(.system(size: 9.5))
-                                .foregroundColor(item.isOverdue ? .red : .secondary)
                         }
                     }
                 }
@@ -182,12 +137,12 @@ struct FocusedWidgetEntryView: View {
             }
         }
         .padding(2)
-        .widgetURL(URL(string: "focused://reminders"))
+        .widgetURL(URL(string: "focused://todo"))
     }
 
     private var mediumView: some View {
         HStack(spacing: 12) {
-            // 左侧：快捷入口（一键直达待办 / 提醒 / 倒计时 / 记账）
+            // 左侧：快捷入口（一键直达待办 / 记账 / 提醒 / 倒计时）
             VStack(alignment: .leading, spacing: 7) {
                 HStack(spacing: 5) {
                     Image(systemName: "checkmark.circle.fill")
@@ -208,53 +163,56 @@ struct FocusedWidgetEntryView: View {
                     }
                 }
             }
-            .frame(width: 126)
+            .frame(width: entry.items.isEmpty ? nil : 126)
 
-            Divider()
+            if !entry.items.isEmpty {
+                Divider()
 
-            // 右侧：实时提醒事项列表
-            VStack(alignment: .leading, spacing: 5) {
-                HStack {
-                    Text("待办提醒")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundColor(.secondary)
-                    Spacer()
-                    Text("\(entry.totalCount) 项")
-                        .font(.system(size: 10, weight: .semibold, design: .rounded))
-                        .foregroundColor(Color(red: 0.90, green: 0.56, blue: 0.04))
-                }
+                VStack(alignment: .leading, spacing: 5) {
+                    HStack {
+                        Text("我的待办")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundColor(.secondary)
+                        Spacer()
+                        Text("\(entry.totalCount) 项")
+                            .font(.system(size: 10, weight: .semibold, design: .rounded))
+                            .foregroundColor(Color(red: 0.90, green: 0.56, blue: 0.04))
+                    }
 
-                if !entry.isAuthorized {
-                    Spacer()
-                    Text("点此打开 App 授权提醒事项同步")
-                        .font(.system(size: 11))
-                        .foregroundColor(.secondary)
-                    Spacer()
-                } else if entry.reminders.isEmpty {
-                    Spacer()
-                    Text("当前没有待办提醒 🎉")
-                        .font(.system(size: 11.5, weight: .medium))
-                        .foregroundColor(.secondary)
-                    Spacer()
-                } else {
-                    ForEach(entry.reminders.prefix(3)) { item in
+                    ForEach(entry.items.prefix(3)) { item in
                         HStack(spacing: 6) {
                             Circle()
-                                .stroke(item.isOverdue ? Color.red : Color.orange, lineWidth: 1.5)
+                                .stroke(Color.orange, lineWidth: 1.5)
                                 .frame(width: 8, height: 8)
                             Text(item.title)
                                 .font(.system(size: 11.5, weight: .medium))
                                 .lineLimit(1)
                             Spacer(minLength: 2)
-                            Text(item.dueText)
-                                .font(.system(size: 9.5))
-                                .foregroundColor(item.isOverdue ? .red : .secondary)
                         }
                     }
                     Spacer(minLength: 0)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                Divider()
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(dateTitle)
+                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .foregroundColor(.primary)
+                    Text(weekdayTitle)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundColor(.secondary)
+                    Spacer()
+                    Text("独立专注空间")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(Color(red: 0.85, green: 0.50, blue: 0.02))
+                    Text("点击左侧图标直达各模块")
+                        .font(.system(size: 10))
+                        .foregroundColor(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(2)
     }
@@ -296,7 +254,7 @@ struct FocusedWidget: Widget {
                 }
         }
         .configurationDisplayName("Focused 专注小组件")
-        .description("实时查看待办提醒，一键直达待办、提醒、倒计时与记账。")
+        .description("独立快捷面板：一键直达待办、提醒、倒计时与记账。")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

@@ -25,9 +25,5 @@
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.widgetkit-extension</string>
 	</dict>
-	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>Focused 小组件需要读取「提醒事项」，以便在桌面实时展示你的待办提醒。</string>
-	<key>NSRemindersUsageDescription</key>
-	<string>Focused 小组件需要读取「提醒事项」，以便在桌面实时展示你的待办提醒。</string>
 </dict>
 </plist>

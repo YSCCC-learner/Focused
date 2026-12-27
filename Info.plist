@@ -20,10 +20,6 @@
 	<string>2.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
-	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>Focused 需要访问你的「提醒事项」，以便在 Mac 与 iPhone 之间双向同步提醒列表。</string>
-	<key>NSRemindersUsageDescription</key>
-	<string>Focused 需要访问你的「提醒事项」，以便与系统提醒保持双向同步。</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

@@ -582,6 +582,8 @@ final class FocusedViewModel: ObservableObject {
             window.isOpaque = false
             window.backgroundColor = .clear
             window.hasShadow = true
+            window.isMovable = true
+            window.isMovableByWindowBackground = true
             lastActivityTime = Date()
             startIdleMonitoring()
 
@@ -735,11 +737,12 @@ struct ContentView: View {
                                 Text("Focused")
                                     .font(.system(size: 16, weight: .bold, design: .rounded))
 
-                                Spacer()
+                                WindowDragHandleView()
+                                    .frame(maxWidth: .infinity, minHeight: 24, maxHeight: 28)
 
                                 Button(action: {
                                     cloudStore.refreshNow(showFeedback: true)
-                                    AppleRemindersStore.shared.pullFromSystemReminders()
+                                    AppleRemindersStore.shared.reloadFromCloud()
                                 }) {
                                     Image(systemName: "arrow.clockwise")
                                         .font(.system(size: 12))
@@ -747,7 +750,7 @@ struct ContentView: View {
                                         .animation(cloudStore.isRefreshing ? .linear(duration: 0.45) : .default, value: cloudStore.isRefreshing)
                                 }
                                 .buttonStyle(.plain)
-                                .help("立即刷新 iCloud 与系统提醒同步")
+                                .help("立即刷新云盘同步")
 
                                 Button(action: {
                                     vm.isPinned.toggle()
@@ -866,16 +869,10 @@ struct ContentView: View {
                 .overlay(
                     Group {
                         if !vm.isCollapsed {
-                            Color.clear
-                                .frame(height: 34)
-                                .contentShape(Rectangle())
-                                .gesture(
-                                    DragGesture(minimumDistance: 1)
-                                        .onChanged { _ in vm.handleMainWindowDragChanged() }
-                                        .onEnded { _ in vm.handleMainWindowDragEnded() }
-                                )
-                                .padding(.leading, 108)
-                                .padding(.trailing, 168)
+                            WindowDragHandleView()
+                                .frame(height: 38)
+                                .padding(.leading, 64)
+                                .padding(.trailing, 134)
                         }
                     },
                     alignment: .top
@@ -1133,7 +1130,7 @@ struct ContentView: View {
                             if cloudStore.isUsingSharedFolder {
                                 Button("立即同步") {
                                     cloudStore.refreshNow(showFeedback: true)
-                                    AppleRemindersStore.shared.pullFromSystemReminders()
+                                    AppleRemindersStore.shared.reloadFromCloud()
                                 }
                                 .buttonStyle(.bordered)
                                 .controlSize(.small)
@@ -1296,6 +1293,7 @@ struct ContentView: View {
                     let centerPos = CGPoint(x: edgeX + dir * (slotW / 2), y: edgeY)
                     let itemKey = "\(entry.listTitle)||\(entry.text)"
                     let isChecking = vm.radialCheckingKeys.contains(itemKey)
+                    let isPinned = todoStore.isPinnedTodo(listTitle: entry.listTitle, item: entry.text)
 
                     HStack(spacing: 0) {
                         if !vm.radialIsNearLeft { Spacer(minLength: 0) }
@@ -1309,12 +1307,17 @@ struct ContentView: View {
                                 .strikethrough(isChecking)
                                 .foregroundColor(isChecking ? .secondary : .black)
                                 .lineLimit(1)
+                            if isPinned && !isChecking {
+                                Image(systemName: "pin.fill")
+                                    .font(.system(size: 9, weight: .bold))
+                                    .foregroundColor(.orange)
+                            }
                         }
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .background(Color.white.opacity(0.96))
                         .overlay(
-                            Capsule().stroke(isChecking ? Color.green.opacity(0.45) : Color.black.opacity(0.10), lineWidth: 1)
+                            Capsule().stroke(isChecking ? Color.green.opacity(0.45) : (isPinned ? Color.orange.opacity(0.45) : Color.black.opacity(0.10)), lineWidth: 1)
                         )
                         .clipShape(Capsule())
                         .scaleEffect(isChecking ? 0.94 : 1.0)
@@ -1325,6 +1328,14 @@ struct ContentView: View {
                         })
                         .onTapGesture {
                             vm.completeRadialItem(listTitle: entry.listTitle, item: entry.text)
+                        }
+                        .contextMenu {
+                            Button(isPinned ? "从专注常驻条移出" : "钉到专注常驻条") {
+                                todoStore.togglePinTodo(listTitle: entry.listTitle, item: entry.text)
+                            }
+                            Button("标记完成") {
+                                vm.completeRadialItem(listTitle: entry.listTitle, item: entry.text)
+                            }
                         }
                         if vm.radialIsNearLeft { Spacer(minLength: 0) }
                     }
@@ -1359,34 +1370,62 @@ struct ContentView: View {
                 }
 
                 let addIndex = displayItems.count + (hasMore ? 1 : 0)
+                let addDir: CGFloat = vm.radialIsNearLeft ? 1.0 : -1.0
                 let addPos = nodePosition(index: addIndex, count: totalNodes)
+                let addSlotW: CGFloat = 190
+                let addEdgeDist: CGFloat = 48
+                let addAlignedCenter = CGPoint(x: anchorX + addDir * (addEdgeDist + addSlotW / 2), y: addPos.y)
                 if vm.showRadialAddInput {
-                    HStack(spacing: 4) {
-                        TextField("新待办...", text: $vm.radialNewItemText)
-                            .textFieldStyle(.roundedBorder)
-                            .frame(width: 96)
-                            .onSubmit { vm.submitRadialNewItem() }
-                        Button(action: { vm.submitRadialNewItem() }) {
-                            Image(systemName: "checkmark")
-                                .font(.system(size: 10, weight: .bold))
-                                .foregroundColor(.white)
-                                .frame(width: 20, height: 20)
-                                .background(Color.blue)
-                                .clipShape(Circle())
+                    HStack(spacing: 0) {
+                        if !vm.radialIsNearLeft { Spacer(minLength: 0) }
+                        HStack(spacing: 6) {
+                            TextField("输入新待办...", text: $vm.radialNewItemText)
+                                .textFieldStyle(.plain)
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundColor(.black)
+                                .frame(width: 112)
+                                .onSubmit { vm.submitRadialNewItem() }
+
+                            Button(action: {
+                                withAnimation(.easeInOut(duration: 0.15)) {
+                                    vm.showRadialAddInput = false
+                                    vm.radialNewItemText = ""
+                                }
+                            }) {
+                                Image(systemName: "xmark")
+                                    .font(.system(size: 9, weight: .bold))
+                                    .foregroundColor(.secondary)
+                                    .frame(width: 18, height: 18)
+                                    .background(Color.black.opacity(0.06))
+                                    .clipShape(Circle())
+                            }
+                            .buttonStyle(.plain)
+
+                            Button(action: { vm.submitRadialNewItem() }) {
+                                Image(systemName: "checkmark")
+                                    .font(.system(size: 10, weight: .bold))
+                                    .foregroundColor(.white)
+                                    .frame(width: 22, height: 22)
+                                    .background(Color.blue)
+                                    .clipShape(Circle())
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
+                        .padding(.leading, 12)
+                        .padding(.trailing, 5)
+                        .padding(.vertical, 5)
+                        .background(Color.white.opacity(0.97))
+                        .overlay(Capsule().stroke(Color.blue.opacity(0.55), lineWidth: 1.2))
+                        .clipShape(Capsule())
+                        .shadow(color: Color.black.opacity(0.18), radius: 6, x: 0, y: 2)
+                        .onHover { h in h ? vm.cancelRadialCollapse() : nil }
+                        if vm.radialIsNearLeft { Spacer(minLength: 0) }
                     }
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 4)
-                    .background(Color.white.opacity(0.98))
-                    .overlay(Capsule().stroke(Color.blue.opacity(0.45), lineWidth: 1))
-                    .clipShape(Capsule())
-                    .shadow(color: Color.black.opacity(0.18), radius: 5, x: 0, y: 2)
-                    .onHover { h in h ? vm.cancelRadialCollapse() : nil }
+                    .frame(width: addSlotW)
                     .modifier(RadialBubbleModifier(
                         isExpanded: vm.isRadialExpanded,
                         anchor: CGPoint(x: anchorX, y: anchorY),
-                        target: addPos,
+                        target: addAlignedCenter,
                         canvasSize: canvasSize,
                         delay: 0
                     ))

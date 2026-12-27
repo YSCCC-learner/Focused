@@ -1,6 +1,5 @@
 import SwiftUI
 import Combine
-import EventKit
 import UserNotifications
 #if os(macOS)
 import AppKit
@@ -57,24 +56,13 @@ final class AppleRemindersStore: ObservableObject {
         }
 
         requestNotificationPermission()
+        rescheduleLocalNotifications()
         startChecker()
-
-        SystemRemindersSync.shared.requestAccess { [weak self] granted in
-            if granted { self?.pullFromSystemReminders() }
-        }
-        NotificationCenter.default.addObserver(
-            forName: .EKEventStoreChanged,
-            object: SystemRemindersSync.shared.store,
-            queue: .main
-        ) { [weak self] _ in
-            self?.pullFromSystemReminders()
-        }
 
         cloudObserver = NotificationCenter.default.publisher(for: .iCloudStoreDidChange)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
-                self?.load()
-                self?.loadArchive()
+                self?.reloadFromCloud()
             }
     }
 
@@ -82,53 +70,21 @@ final class AppleRemindersStore: ObservableObject {
         timer?.invalidate()
     }
 
-    func pullFromSystemReminders() {
-        SystemRemindersSync.shared.fetchIncomplete { [weak self] rems in
-            guard let self = self else { return }
-            var changed = false
-            for rem in rems {
-                let ekId = rem.calendarItemIdentifier
-                let title = rem.title ?? ""
-                guard !title.isEmpty else { continue }
-                let due = rem.dueDateComponents.flatMap { Calendar.current.date(from: $0) } ?? Date()
-                if !self.items.contains(where: {
-                    $0.ekIdentifier == ekId || ($0.title == title && abs($0.dueDate.timeIntervalSince(due)) < 60)
-                }) {
-                    self.items.append(
-                        AppleReminderItem(
-                            title: title,
-                            dueDate: due,
-                            hasTime: true,
-                            repeatRule: .none,
-                            isCompleted: false,
-                            ekIdentifier: ekId
-                        )
-                    )
-                    changed = true
-                }
-            }
-            if changed {
-                self.items.sort { $0.dueDate < $1.dueDate }
-                self.save()
-            }
-        }
+    func reloadFromCloud() {
+        load()
+        loadArchive()
+        rescheduleLocalNotifications()
     }
 
     func addReminder() {
         let trimmed = newTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        var item = AppleReminderItem(
+        let item = AppleReminderItem(
             title: trimmed,
             dueDate: newDueDate,
             hasTime: true,
             repeatRule: newRepeat,
             isCompleted: false
-        )
-        item.ekIdentifier = SystemRemindersSync.shared.upsertReminder(
-            title: item.title,
-            dueDate: item.dueDate,
-            repeatRule: item.repeatRule,
-            existingId: nil
         )
         items.append(item)
         items.sort { $0.dueDate < $1.dueDate }
@@ -148,7 +104,6 @@ final class AppleRemindersStore: ObservableObject {
             completedAt: Date(),
             ekIdentifier: doneItem.ekIdentifier
         )
-        SystemRemindersSync.shared.setCompleted(identifier: doneItem.ekIdentifier, completed: true)
         archivedItems.insert(archived, at: 0)
         lastArchivedId = archived.id
         lastArchivedTitle = archived.title
@@ -175,7 +130,6 @@ final class AppleRemindersStore: ObservableObject {
             isCompleted: false,
             ekIdentifier: archived.ekIdentifier
         )
-        SystemRemindersSync.shared.setCompleted(identifier: archived.ekIdentifier, completed: false)
         items.append(restored)
         items.sort { $0.dueDate < $1.dueDate }
         if lastArchivedId == id {
@@ -207,12 +161,6 @@ final class AppleRemindersStore: ObservableObject {
         items[idx].dueDate = editingDueDate
         items[idx].repeatRule = editingRepeat
         items[idx].notifiedDateKey = ""
-        items[idx].ekIdentifier = SystemRemindersSync.shared.upsertReminder(
-            title: items[idx].title,
-            dueDate: items[idx].dueDate,
-            repeatRule: items[idx].repeatRule,
-            existingId: items[idx].ekIdentifier
-        )
         items.sort { $0.dueDate < $1.dueDate }
         editingItemId = nil
         editingTitle = ""
@@ -221,9 +169,6 @@ final class AppleRemindersStore: ObservableObject {
 
     func delete(id: UUID) {
         if editingItemId == id { cancelEditing() }
-        if let target = items.first(where: { $0.id == id }) {
-            SystemRemindersSync.shared.removeReminder(identifier: target.ekIdentifier)
-        }
         items.removeAll { $0.id == id }
         save()
     }
@@ -319,6 +264,54 @@ final class AppleRemindersStore: ObservableObject {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
     }
 
+    private func rescheduleLocalNotifications() {
+        let center = UNUserNotificationCenter.current()
+        let prefix = "FocusedReminder_"
+        let snapshot = Array(items.prefix(32))
+        let now = Date()
+        let cal = Calendar.current
+
+        center.getPendingNotificationRequests { requests in
+            let oldIds = requests.map(\.identifier).filter { $0.hasPrefix(prefix) }
+            if !oldIds.isEmpty {
+                center.removePendingNotificationRequests(withIdentifiers: oldIds)
+            }
+
+            for item in snapshot {
+                let components: DateComponents
+                let repeats: Bool
+                switch item.repeatRule {
+                case .none:
+                    guard item.dueDate > now else { continue }
+                    components = cal.dateComponents([.year, .month, .day, .hour, .minute], from: item.dueDate)
+                    repeats = false
+                case .daily:
+                    components = cal.dateComponents([.hour, .minute], from: item.dueDate)
+                    repeats = true
+                case .weekly:
+                    components = cal.dateComponents([.weekday, .hour, .minute], from: item.dueDate)
+                    repeats = true
+                case .monthly:
+                    components = cal.dateComponents([.day, .hour, .minute], from: item.dueDate)
+                    repeats = true
+                }
+
+                let content = UNMutableNotificationContent()
+                content.title = "提醒事项"
+                content.body = item.title
+                content.sound = .default
+
+                let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: repeats)
+                let request = UNNotificationRequest(
+                    identifier: prefix + item.id.uuidString,
+                    content: content,
+                    trigger: trigger
+                )
+                center.add(request)
+            }
+        }
+    }
+
     private func sendNotification(title: String) {
         let content = UNMutableNotificationContent()
         content.title = "提醒事项"
@@ -338,6 +331,7 @@ final class AppleRemindersStore: ObservableObject {
         if let data = try? JSONEncoder().encode(items) {
             UserDefaults.standard.set(data, forKey: storageKey)
         }
+        rescheduleLocalNotifications()
         #if os(iOS)
         WidgetCenter.shared.reloadAllTimelines()
         #endif

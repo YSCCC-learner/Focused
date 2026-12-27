@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 
 final class IOSRootViewModel: ObservableObject {
@@ -130,7 +131,7 @@ struct IOSRootView: View {
                     if cloudStore.isUsingSharedFolder {
                         Button(action: {
                             cloudStore.refreshNow(showFeedback: true)
-                            AppleRemindersStore.shared.pullFromSystemReminders()
+                            AppleRemindersStore.shared.reloadFromCloud()
                         }) {
                             Label("立即从云盘拉取最新数据", systemImage: "arrow.clockwise")
                                 .frame(maxWidth: .infinity)
@@ -165,10 +166,21 @@ struct IOSRootView: View {
                 cloudStore.applySelectedSyncFolder(url)
             }
         }
+        .scrollDismissesKeyboard(.interactively)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("收起键盘") {
+                    dismissKeyboard()
+                }
+                .font(.system(size: 14, weight: .semibold))
+            }
+        }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
                 cloudStore.refreshNow()
-                AppleRemindersStore.shared.pullFromSystemReminders()
+                AppleRemindersStore.shared.reloadFromCloud()
+                RoutineCountdownStore.shared.reconcileAndRefresh()
             }
         }
         .onOpenURL { url in
@@ -213,12 +225,21 @@ struct IOSRootView: View {
     private var refreshButton: some View {
         Button(action: {
             cloudStore.refreshNow(showFeedback: true)
-            AppleRemindersStore.shared.pullFromSystemReminders()
+            AppleRemindersStore.shared.reloadFromCloud()
         }) {
             Image(systemName: "arrow.clockwise")
                 .rotationEffect(.degrees(cloudStore.isRefreshing ? 360 : 0))
                 .animation(cloudStore.isRefreshing ? .linear(duration: 0.45) : .default, value: cloudStore.isRefreshing)
         }
+    }
+
+    private func dismissKeyboard() {
+        UIApplication.shared.sendAction(
+            #selector(UIResponder.resignFirstResponder),
+            to: nil,
+            from: nil,
+            for: nil
+        )
     }
 }
 #endif

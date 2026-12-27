@@ -23,5 +23,6 @@ struct TodoStoreSnapshot: Codable {
     var lists: [NoteList]
     var completedKeys: [String]
     var completedRecords: [CompletedTodoItem]
+    var pinnedKeys: [String]? = nil
     var updatedAt: Date = Date()
 }

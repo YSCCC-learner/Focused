@@ -494,6 +494,9 @@ struct ExpenseView: View {
                     .buttonStyle(.plain)
                     #endif
                 }
+                #if os(macOS)
+                .background(WindowDragHandleView())
+                #endif
                 HStack(spacing: 6) {
                     Text(cloudStore.isUsingICloud ? "iCloud 云盘同步：\(cloudStore.folderDisplayName)" : "本地存储模式（可在设置中选择 iCloud 文件夹）")
                         .font(.system(size: 9))
