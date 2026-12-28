@@ -20,6 +20,7 @@ final class ICloudJSONStore: ObservableObject {
     @Published var syncStatusMessage: String = ""
     @Published private(set) var isRefreshing: Bool = false
     @Published private(set) var lastRefreshedAt: Date? = nil
+    @Published private(set) var hasPendingLocalWriteError: Bool = false
 
     /// 兼容旧属性名
     var isUsingICloud: Bool { isUsingSharedFolder }
@@ -82,6 +83,12 @@ final class ICloudJSONStore: ObservableObject {
     /// iOS（.fileImporter）和 macOS（NSOpenPanel）选定目录后统一入口
     func applySelectedSyncFolder(_ url: URL) {
         let accessed = url.startAccessingSecurityScopedResource()
+        guard accessed else {
+            DispatchQueue.main.async {
+                self.syncStatusMessage = "无法获取文件夹读写权限，请重新选择"
+            }
+            return
+        }
         do {
             #if os(macOS)
             let bookmark = try url.bookmarkData(
@@ -90,8 +97,9 @@ final class ICloudJSONStore: ObservableObject {
                 relativeTo: nil
             )
             #else
+            // iOS 不能使用 .minimalBookmark，否则会剥离文件提供程序（iCloud Drive）的跨重启授权令牌
             let bookmark = try url.bookmarkData(
-                options: .minimalBookmark,
+                options: [],
                 includingResourceValuesForKeys: nil,
                 relativeTo: nil
             )
@@ -99,17 +107,19 @@ final class ICloudJSONStore: ObservableObject {
             UserDefaults.standard.set(bookmark, forKey: bookmarkKey)
 
             activeScopedURL?.stopAccessingSecurityScopedResource()
-            activeScopedURL = accessed ? url : nil
+            activeScopedURL = url
 
             let hasExistingData = folderAlreadyHasFocusedData(url)
             let previousBase = self.baseDirectoryURL
+            let hadWriteError = self.hasPendingLocalWriteError
 
             DispatchQueue.main.async {
                 self.baseDirectoryURL = url
                 self.folderDisplayName = url.lastPathComponent
                 self.isUsingSharedFolder = true
+                self.hasPendingLocalWriteError = false
                 self.syncStatusMessage = hasExistingData
-                    ? "已连接「\(url.lastPathComponent)」，正在拉取云端数据"
+                    ? (hadWriteError ? "已重新授权「\(url.lastPathComponent)」，正在拉取云端数据" : "已连接「\(url.lastPathComponent)」，正在拉取云端数据")
                     : "已连接「\(url.lastPathComponent)」，已同步当前数据"
 
                 if hasExistingData {
@@ -120,11 +130,13 @@ final class ICloudJSONStore: ObservableObject {
                 }
 
                 DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) { [weak self] in
-                    self?.syncStatusMessage = ""
+                    if self?.syncStatusMessage.hasPrefix("已连接") == true || self?.syncStatusMessage.hasPrefix("已重新授权") == true {
+                        self?.syncStatusMessage = ""
+                    }
                 }
             }
         } catch {
-            if accessed { url.stopAccessingSecurityScopedResource() }
+            url.stopAccessingSecurityScopedResource()
             DispatchQueue.main.async {
                 self.syncStatusMessage = "授权文件夹失败：\(error.localizedDescription)"
             }
@@ -169,7 +181,14 @@ final class ICloudJSONStore: ObservableObject {
             #endif
 
             let accessed = url.startAccessingSecurityScopedResource()
-            activeScopedURL = accessed ? url : nil
+            guard accessed else {
+                isUsingSharedFolder = false
+                folderDisplayName = "授权已失效"
+                syncStatusMessage = "iCloud 文件夹授权已失效，请重新选择"
+                return
+            }
+
+            activeScopedURL = url
             baseDirectoryURL = url
             folderDisplayName = url.lastPathComponent
             isUsingSharedFolder = true
@@ -180,14 +199,16 @@ final class ICloudJSONStore: ObservableObject {
                     UserDefaults.standard.set(refreshed, forKey: bookmarkKey)
                 }
                 #else
-                if let refreshed = try? url.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil) {
+                if let refreshed = try? url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil) {
                     UserDefaults.standard.set(refreshed, forKey: bookmarkKey)
                 }
                 #endif
             }
         } catch {
-            // Bookmark 失效时静默回退到本地目录
+            // Bookmark 失效时回退到本地目录并明确提示重新授权
             isUsingSharedFolder = false
+            folderDisplayName = "授权已失效"
+            syncStatusMessage = "iCloud 文件夹授权已失效，请重新选择"
         }
     }
 
@@ -255,11 +276,31 @@ final class ICloudJSONStore: ObservableObject {
         ioQueue.async { [weak self] in
             let coordinator = NSFileCoordinator(filePresenter: nil)
             var coordError: NSError?
+            var writeError: Error?
             coordinator.coordinate(writingItemAt: targetURL, options: .forReplacing, error: &coordError) { url in
-                try? data.write(to: url, options: .atomic)
-                if let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
-                   let mod = attrs[.modificationDate] as? Date {
-                    self?.lastKnownModDates[url.path] = mod
+                do {
+                    try data.write(to: url, options: .atomic)
+                    if let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
+                       let mod = attrs[.modificationDate] as? Date {
+                        self?.lastKnownModDates[url.path] = mod
+                    }
+                } catch {
+                    writeError = error
+                }
+            }
+            if let err = writeError ?? coordError {
+                DispatchQueue.main.async {
+                    self?.hasPendingLocalWriteError = true
+                    self?.syncStatusMessage = "云盘写入失败：\(err.localizedDescription)"
+                }
+            } else {
+                DispatchQueue.main.async {
+                    if self?.hasPendingLocalWriteError == true {
+                        self?.hasPendingLocalWriteError = false
+                        if self?.syncStatusMessage.hasPrefix("云盘写入失败") == true {
+                            self?.syncStatusMessage = ""
+                        }
+                    }
                 }
             }
         }

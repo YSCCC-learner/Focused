@@ -99,7 +99,11 @@ final class FocusStickyWindowController {
         win.isMovableByWindowBackground = false
         win.level = .floating
         win.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
-        win.contentView = NSHostingView(rootView: FocusStickyBarView())
+        let hosting = NSHostingView(rootView: FocusStickyBarView())
+        if #available(macOS 13.0, *) {
+            hosting.sizingOptions = []
+        }
+        win.contentView = hosting
         win.orderFrontRegardless()
         self.window = win
     }
@@ -382,7 +386,11 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         win.collectionBehavior = alwaysOnTop
             ? [.canJoinAllSpaces, .fullScreenAuxiliary]
             : [.canJoinAllSpaces, .stationary, .ignoresCycle]
-        win.contentView = NSHostingView(rootView: ContentView(window: win))
+        let hosting = NSHostingView(rootView: ContentView(window: win))
+        if #available(macOS 13.0, *) {
+            hosting.sizingOptions = []
+        }
+        win.contentView = hosting
         win.makeKeyAndOrderFront(nil)
 
         self.window = win

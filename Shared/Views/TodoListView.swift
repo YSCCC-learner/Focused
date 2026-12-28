@@ -82,8 +82,17 @@ struct BlueScrollView<Content: View>: View {
                 }
                 .coordinateSpace(name: spaceName)
                 .onPreferenceChange(ScrollMetricsKey.self) { metrics in
-                    scrollState.contentHeight = metrics.contentHeight
-                    scrollState.offsetY = metrics.offsetY
+                    let needsContentUpdate = abs(scrollState.contentHeight - metrics.contentHeight) > 0.5
+                    let needsOffsetUpdate = abs(scrollState.offsetY - metrics.offsetY) > 0.5
+                    guard needsContentUpdate || needsOffsetUpdate else { return }
+                    DispatchQueue.main.async {
+                        if abs(scrollState.contentHeight - metrics.contentHeight) > 0.5 {
+                            scrollState.contentHeight = metrics.contentHeight
+                        }
+                        if abs(scrollState.offsetY - metrics.offsetY) > 0.5 {
+                            scrollState.offsetY = metrics.offsetY
+                        }
+                    }
                 }
                 .padding(.trailing, canScroll ? 8 : 0)
 

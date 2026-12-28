@@ -946,7 +946,7 @@ struct ContentView: View {
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
                         .stroke(Color.primary.opacity(0.14), lineWidth: 1)
                 )
-                .frame(minWidth: 300, minHeight: 400)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
     }
