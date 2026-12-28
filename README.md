@@ -50,6 +50,10 @@
 2. Select your Apple ID Team in **Signing & Capabilities** (a free Personal Team works out of the box) and set a unique `Bundle Identifier`.
 3. Select `My Mac`, `iPhone`, or `iPad` and press `⌘ + R`.
 
+### Companion Apps
+- [**OrbitDock**](https://github.com/YSCCC-learner/OrbitDock) — A minimalist dual-orbit floating dock for macOS with hover-expand pinned ring, timed/∞ task ring, direct mouse drag reordering, and live unread message badges.
+- [**Focused Web (PWA)**](https://github.com/YSCCC-learner/FocusedWeb) — Permanent, no-resign web/PWA companion for iPhone, iPad, Windows, Mac, and Android ([Open Live App](https://ysccc-learner.github.io/FocusedWeb/)).
+
 ---
 
 ## 中文说明
@@ -81,3 +85,7 @@
 - **Mac 原生悬浮球版**：直接前往 [Releases 页面](https://github.com/YSCCC-learner/Focused/releases/latest) 下载 `Focused-macOS.dmg` 拖入应用程序永久使用。
 - **iPhone / iPad / Windows / 安卓（永久免续签 PWA 版）**：直接打开 [**https://ysccc-learner.github.io/FocusedWeb/**](https://ysccc-learner.github.io/FocusedWeb/) → Safari 点「添加到主屏幕」或 Chrome/Edge 点「安装应用」，无需 Xcode、无需开发者模式，支持免费 Supabase 同步码跨端实时同步（源码：[FocusedWeb](https://github.com/YSCCC-learner/FocusedWeb)）。
 - **iOS / iPadOS 原生版（含桌面小组件）**：用 Xcode 打开 `Focused.xcodeproj`，在 `Signing & Capabilities` 选择你的免费 Apple ID 后按 `⌘ + R` 安装。
+
+### 姊妹工具推荐
+- [**OrbitDock**](https://github.com/YSCCC-learner/OrbitDock) — macOS 双层轨道悬浮球程序坞：内圈悬停展开常用软件、外圈限时/无限（`∞`）任务软件、**内外圈鼠标直接拖拽调序**、微信/Telegram/邮件未读红点同步，一键彻底隐藏系统程序坞！
+- [**Focused Web (PWA)**](https://github.com/YSCCC-learner/FocusedWeb) — 永久免续签全平台网页版（[立即打开](https://ysccc-learner.github.io/FocusedWeb/)），内置免费云同步，填同一个同步码即可在手机/Windows/Mac 间同步。
